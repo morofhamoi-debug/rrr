@@ -219,6 +219,15 @@ public static class StarterSceneBuilder
 
     private static Material MakeMaterial(Color color)
     {
+        const string folder = "Assets/GeneratedMaterials";
+        if (!AssetDatabase.IsValidFolder(folder))
+            AssetDatabase.CreateFolder("Assets", "GeneratedMaterials");
+
+        string materialPath = folder + "/M_" + ColorUtility.ToHtmlStringRGBA(color) + ".mat";
+        Material existing = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (existing != null)
+            return existing;
+
         Shader shader = Shader.Find("Standard");
         if (shader == null)
             shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -228,7 +237,9 @@ public static class StarterSceneBuilder
             throw new System.InvalidOperationException("No compatible Unity shader was found.");
 
         Material material = new Material(shader);
+        material.name = Path.GetFileNameWithoutExtension(materialPath);
         material.color = color;
+        AssetDatabase.CreateAsset(material, materialPath);
         return material;
     }
 
