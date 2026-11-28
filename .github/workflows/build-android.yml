@@ -56,7 +56,7 @@ jobs:
           retention-days: 30
 
       - name: Publish latest APK download
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: android-latest
           name: EZID RUSSIA — Latest Android build
@@ -64,6 +64,7 @@ jobs:
             Автоматическая сборка игры EZID RUSSIA для Android.
             Установочный файл: EZID-RUSSIA.apk
           files: build/Android/EZID-RUSSIA.apk
+          fail_on_unmatched_files: true
           make_latest: true
           prerelease: false
           overwrite_files: true
