@@ -20,6 +20,16 @@ https://github.com/morofhamoi-debug/rrr/releases/latest/download/EZID-RUSSIA.apk
 
 Страница проекта: https://morofhamoi-debug.github.io/rrr/
 
+## Установка на Android
+
+1. На странице проекта нажми **Скачать APK для Android**.
+2. Дождись загрузки файла `EZID-RUSSIA.apk`.
+3. Открой скачанный APK из приложения **Файлы** или из уведомления браузера.
+4. Нажми **Установить**. Если Android попросит разрешение, разреши установку приложений для браузера или файлового менеджера.
+5. После установки нажми **Открыть**.
+
+**APK не распаковывается как ZIP.** Это готовый установочный пакет Android.
+
 ## Одноразовая настройка сборки Unity
 
 GitHub Actions собирает Android APK через Unity 6. Для этого репозиторию нужен Unity Personal license secret:
