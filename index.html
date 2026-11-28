@@ -30,7 +30,7 @@
       transition: transform .15s ease, filter .15s ease;
     }
     .download:active { transform: scale(.98); filter: brightness(.94); }
-    .download.disabled { opacity: .48; cursor: not-allowed; filter: grayscale(.5); box-shadow: none; }
+    .download.disabled { opacity: .48; cursor: not-allowed; pointer-events: none; filter: grayscale(.5); box-shadow: none; }
     .download svg { width: 21px; height: 21px; flex: 0 0 auto; }
     .note { display: block; margin-top: 15px; color: #8390a4; font-size: 12px; line-height: 1.5; }
     .help { margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.09); color: #8793a7; font-size: 12px; line-height: 1.6; }
