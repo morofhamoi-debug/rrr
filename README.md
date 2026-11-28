@@ -26,7 +26,7 @@ GitHub Actions собирает Android APK через Unity 6. Для этог�
 
 1. Открой GitHub → репозиторий `rrr` → **Settings** → **Secrets and variables** → **Actions**.
 2. Создай repository secret с именем **UNITY_LICENSE**.
-3. В значение вставь полный текст своего Unity Personal license-файла (.ulf).
+3. Добавь три repository secrets: **UNITY_LICENSE** (полный текст .ulf-файла), **UNITY_EMAIL** (почта Unity) и **UNITY_PASSWORD** (пароль Unity). Не отправляй эти данные в чат и не добавляй их в код.
 4. Открой **Actions** → **Build Android APK** → **Run workflow**.
 
 GameCI требует Unity license для headless-сборки. Секрет хранится в GitHub Secrets и не должен попадать в файлы проекта или коммиты.
