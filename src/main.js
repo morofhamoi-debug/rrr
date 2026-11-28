@@ -32,6 +32,6 @@ window.__EZID_RUSSIA__ = { game, settings, touchControls };
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => console.warn('Offline mode is unavailable:', error));
+    navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch((error) => console.warn('Offline mode is unavailable:', error));
   });
 }
