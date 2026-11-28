@@ -1,7 +1,15 @@
 # UnityProject
 
-Папка проекта для Unity Hub. При первом открытии Unity Editor скрипт `Assets/Editor/StarterSceneBuilder.cs` создаст игровую сцену автоматически.
+Unity 6 project for the EZID RUSSIA Android prototype.
 
-**Игровой прототип:** ходьба по небольшой 3D-площадке, камера от третьего лица, клавиатура на ПК и сенсорные стрелки на Android.
+The scene is generated automatically by `Assets/Editor/StarterSceneBuilder.cs`.
+The Android APK is built by GitHub Actions using `Assets/Editor/AndroidBuild.cs`.
 
-Это исходный проект, не готовое Android-приложение.
+Mobile:
+- D-pad on the bottom-left: move
+- Swipe on the right half: rotate camera
+- Jump button on the bottom-right
+
+PC:
+- WASD / arrow keys: move
+- Space: jump
