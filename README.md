@@ -1,48 +1,42 @@
-# EZID RUSSIA — playable browser prototype
+# EZID RUSSIA — Unity Starter
 
-EZID RUSSIA is a small single-player 3D roleplay prototype built with Three.js and Vite. It runs in a modern Android browser and can be added to the home screen as a web app. It is not a native APK and does not yet include online multiplayer.
+Минимальный 3D-проект на Unity: небольшая площадка, персонаж от третьего лица, камера и управление с клавиатуры или сенсорных кнопок Android.
 
-## Play online
+## Где находится проект
 
-After GitHub Pages deployment, open:
+Открой папку **UnityProject** через Unity Hub.
 
-https://morofhamoi-debug.github.io/rrr/
+## Версия Unity
 
-On Android, open the link in Chrome and use the browser menu → **Add to Home screen** (or **Install app**, when offered).
+Проект настроен под Unity 6 (6000.0). Сторонние ассеты и платные пакеты не используются.
 
-## Start locally
+При первом открытии редактор автоматически создаст сцену `Assets/Scenes/Main.unity` и добавит её в Build Settings.
 
-Requires Node.js 20+:
+## Управление
 
-    npm install
-    npm run dev
+- ПК: WASD или стрелки.
+- Android: четыре экранные кнопки в нижней левой части экрана.
 
-Production verification:
+## Сборка Android APK
 
-    npm run check
-    npm run build
-    npm run preview
+1. Установи Unity Hub и Unity 6 с модулем **Android Build Support**.
+2. В Unity Hub нажми **Add / Open** и выбери папку `UnityProject`.
+3. Дождись импорта и автоматического создания сцены.
+4. Открой **File → Build Profiles** (или **Build Settings** в более раннем интерфейсе).
+5. Выбери **Android** и нажми **Switch Platform**.
+6. Нажми **Build** и сохрани APK.
 
-## Current playable loop
+## Важно
 
-- Explore a small 3D environment with a starter city district.
-- Walk and sprint using WASD or the on-screen joystick.
-- Enter and drive parked cars; exit with E or the action button.
-- Start a courier job at the orange marker and complete the delivery at the green marker.
-- Earn 2,500 in-game rubles and experience for a completed delivery.
-- Change the character name and retain the local profile, balance, job state and position in browser storage.
-- The service worker caches the application shell for repeat visits and limited offline use after the first successful load.
+Кнопка на сайте скачивает ZIP с **исходным Unity-проектом**, а не APK. Android может скачать и распаковать архив, но для открытия проекта в Unity Editor и сборки APK нужен компьютер с установленным Unity Hub.
 
-## Controls
+## Структура
 
-**Android:** left joystick = move / throttle; swipe on the right = look around; arrow controls = turn / steer; sprint button = run; contextual action button = enter/exit car or accept/complete a courier job.
-
-**Desktop:** WASD = walk / drive; Shift = sprint; mouse = look; E = action / enter / exit car; T = change time of day; Esc = menu.
-
-## Important limits
-
-- This is a local single-player prototype, not a production-scale RP game.
-- Profile and game money are stored in the browser on the current device. Clearing browser data will erase them.
-- Cars have prototype arcade handling; traffic, pedestrians, police, full missions, vehicle ownership, multiplayer, backend accounts and anti-cheat are not implemented yet.
-- The rendering engine is Three.js in the browser. There is no Unity project or native APK in this branch.
-- Performance depends on the phone and browser. If the device heats up or slows down, lower graphics settings in the menu.
+```
+UnityProject/
+  Assets/
+    Editor/StarterSceneBuilder.cs
+    Scripts/PlayerController.cs
+    Scripts/FollowCamera.cs
+  ProjectSettings/ProjectVersion.txt
+```
