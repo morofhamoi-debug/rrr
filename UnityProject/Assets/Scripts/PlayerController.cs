@@ -17,6 +17,17 @@ public class PlayerController : MonoBehaviour
         controller = GetComponent<CharacterController>();
     }
 
+    private void Start()
+    {
+        // Keep the prototype responsive on entry-level Android phones.
+        Application.targetFrameRate = 30;
+        QualitySettings.SetQualityLevel(0, true);
+        QualitySettings.vSyncCount = 0;
+        QualitySettings.antiAliasing = 0;
+        QualitySettings.shadows = ShadowQuality.Disable;
+        QualitySettings.lodBias = 0.5f;
+    }
+
     public void SetCamera(FollowCamera cameraRig)
     {
         followCamera = cameraRig;
