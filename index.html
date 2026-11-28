@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090b10">
-  <meta name="description" content="Скачай исходный Unity-проект EZID RUSSIA.">
-  <title>EZID — Скачать Unity-проект</title>
+  <meta name="description" content="Скачай EZID RUSSIA — простую 3D-игру на Unity для Android.">
+  <title>EZID RUSSIA — Скачать игру</title>
   <style>
     * { box-sizing: border-box; }
     html, body { min-height: 100%; margin: 0; }
@@ -14,72 +14,44 @@
       place-items: center;
       padding: 24px;
       color: #f5f7fb;
-      background: radial-gradient(ellipse at 50% 35%, #202938 0%, #10151e 42%, #080a0f 100%);
+      background: radial-gradient(ellipse at 50% 30%, #243247 0%, #111722 48%, #080a0f 100%);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     main { width: min(100%, 430px); text-align: center; }
-    .brand {
-      margin-bottom: 18px;
-      color: #8fa9ff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: .34em;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: clamp(29px, 8vw, 40px);
-      line-height: 1.05;
-      letter-spacing: -.045em;
-    }
-    p {
-      margin: 0 auto 30px;
-      max-width: 310px;
-      color: #aab4c4;
-      font-size: 15px;
-      line-height: 1.55;
-    }
+    .brand { margin-bottom: 20px; color: #91adff; font-size: 13px; font-weight: 900; letter-spacing: .34em; }
+    h1 { margin: 0 0 13px; font-size: clamp(32px, 9vw, 43px); line-height: 1.02; letter-spacing: -.05em; }
+    p { margin: 0 auto 28px; max-width: 315px; color: #aab4c4; font-size: 15px; line-height: 1.55; }
     .download {
-      display: flex;
-      min-height: 62px;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      width: 100%;
-      padding: 16px 22px;
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 18px;
-      color: #08101f;
-      background: linear-gradient(135deg, #dce6ff, #8caaff);
-      box-shadow: 0 12px 35px rgba(100,136,255,.22);
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: .04em;
-      text-decoration: none;
-      -webkit-tap-highlight-color: transparent;
+      display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; padding: 16px 22px; border: 1px solid rgba(255,255,255,.2); border-radius: 18px;
+      color: #08101f; background: linear-gradient(135deg, #dce6ff, #8caaff);
+      box-shadow: 0 12px 35px rgba(100,136,255,.22); font-size: 15px; font-weight: 900;
+      letter-spacing: .04em; text-decoration: none; -webkit-tap-highlight-color: transparent;
       transition: transform .15s ease, filter .15s ease;
     }
     .download:active { transform: scale(.98); filter: brightness(.94); }
-    .download svg { width: 20px; height: 20px; flex: 0 0 auto; }
-    .note {
-      display: block;
-      margin-top: 16px;
-      color: #778398;
-      font-size: 12px;
-    }
+    .download svg { width: 21px; height: 21px; flex: 0 0 auto; }
+    .note { display: block; margin-top: 15px; color: #8390a4; font-size: 12px; line-height: 1.5; }
+    .help { margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.09); color: #8793a7; font-size: 12px; line-height: 1.6; }
+    .help strong { color: #c9d2e2; }
   </style>
 </head>
 <body>
   <main>
     <div class="brand">EZID RUSSIA</div>
-    <h1>UNITY PROJECT</h1>
-    <p>Исходный проект простой 3D-игры. Скачай ZIP-архив и распакуй его.</p>
-    <a class="download" href="https://github.com/morofhamoi-debug/rrr/archive/refs/heads/main.zip">
+    <h1>ТВОЯ 3D-ИГРА</h1>
+    <p>Простая трёхмерная игра на Unity. Низкие настройки графики — чтобы запускалась даже на слабых Android-устройствах.</p>
+    <a class="download" href="https://github.com/morofhamoi-debug/rrr/releases/latest/download/EZID-RUSSIA.apk">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5v2A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      СКАЧАТЬ ZIP
+      СКАЧАТЬ APK ДЛЯ ANDROID
     </a>
-    <small class="note">ZIP-архив • исходники Unity</small>
+    <small class="note">Установочный файл Android • не архив проекта</small>
+    <div class="help">
+      <strong>Как установить:</strong><br>
+      Скачай APK → открой файл → разреши установку из этого источника, если Android спросит → установи игру.
+    </div>
   </main>
 </body>
 </html>
