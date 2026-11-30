@@ -223,3 +223,107 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.045em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Minimal black workspace and custom two-finger window gestures */
+:root { --bg: #000; }
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden !important;
+  background: #000 !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+body, *, *::before, *::after {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-shell, .main-area {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+.topbar, .workspace-toolbar, .workspace-hint {
+  display: none !important;
+}
+.workspace {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  flex: 1 1 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #000 !important;
+  background-image: none !important;
+  isolation: isolate;
+  touch-action: none;
+}
+.floating-window {
+  min-width: 120px;
+  min-height: 90px;
+  overflow: hidden;
+  border: 1px solid #252525;
+  border-radius: 10px;
+  background: #0c0c0c;
+  box-shadow: 0 8px 26px rgba(0,0,0,.7);
+  touch-action: none;
+  transition: border-color .12s ease;
+}
+.floating-window.is-selected {
+  border-color: #555;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 10px 28px rgba(0,0,0,.8);
+}
+.window-header {
+  min-height: 43px;
+  flex-basis: 43px;
+  padding: 0 12px;
+  cursor: default;
+  touch-action: none;
+  border-bottom-color: #202020;
+}
+.window-caption, .window-status, .window-controls, .resize-handle, .overlay-open {
+  display: none !important;
+}
+.window-icon {
+  width: 25px;
+  height: 25px;
+  flex-basis: 25px;
+  border-radius: 7px;
+  filter: grayscale(1);
+  opacity: .7;
+}
+.window-title-group { gap: 8px; }
+.window-title-group h2 {
+  color: #e8e8e8;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.window-content { touch-action: none; }
+.video-placeholder {
+  border-color: #202020;
+  border-radius: 6px;
+  background: #050505;
+}
+.video-grid { display: none; }
+.floating-window.is-gesture,
+.floating-window.is-dragging {
+  transition: none !important;
+  opacity: .96;
+}
+.toast, .overlay-dialog { display: none !important; }
+
+@media (max-width: 760px) {
+  body { overflow: hidden !important; }
+  .app-shell { height: 100dvh; min-height: 0; }
+  .main-area { padding: 0; }
+  .workspace { min-height: 0; }
+  .floating-window { min-width: 110px; min-height: 85px; }
+  .window-header { min-height: 38px; flex-basis: 38px; }
+  .stats-content { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
