@@ -3,267 +3,265 @@
 
   const workspace = document.getElementById("workspace");
   const windows = Array.from(document.querySelectorAll(".floating-window"));
-  const storageKey = "twitch-control-layout-v1";
+  const storageKey = "twitch-control-layout-v2";
+
   const defaultLayout = {
-    stream: { x: 1.7, y: 2.5, w: 64.5, h: 61.5, hidden: false },
-    chat: { x: 67.7, y: 2.5, w: 30.5, h: 61.5, hidden: false },
-    donations: { x: 1.7, y: 66, w: 47.5, h: 31.5, hidden: false },
-    stats: { x: 50.8, y: 66, w: 47.4, h: 31.5, hidden: false }
+    stream:    { x: 1.5,  y: 1.5,  w: 63, h: 48, hidden: false },
+    chat:      { x: 66,   y: 1.5,  w: 32, h: 48, hidden: false },
+    donations: { x: 1.5,  y: 52,   w: 48, h: 46, hidden: false },
+    stats:     { x: 51,   y: 52,   w: 47, h: 46, hidden: false }
   };
 
-  let toastTimer;
-  let activeDrag = null;
-  let activeResize = null;
+  let layout = readLayout();
+  let mouseDrag = null;
+  const touchPointers = new WeakMap();
+  const touchGestures = new WeakMap();
 
-  function cloneDefaults() {
+  function copyDefaults() {
     return JSON.parse(JSON.stringify(defaultLayout));
   }
 
   function readLayout() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (!saved || typeof saved !== "object") return cloneDefaults();
-      const result = cloneDefaults();
-      Object.keys(result).forEach((key) => {
-        if (saved[key] && typeof saved[key] === "object") {
-          ["x", "y", "w", "h"].forEach((part) => {
-            const value = Number(saved[key][part]);
-            if (Number.isFinite(value)) result[key][part] = value;
-          });
-          result[key].hidden = Boolean(saved[key].hidden);
-        }
+      if (!saved || typeof saved !== "object") return copyDefaults();
+      const next = copyDefaults();
+      Object.keys(next).forEach((id) => {
+        const item = saved[id];
+        if (!item || typeof item !== "object") return;
+        ["x", "y", "w", "h"].forEach((key) => {
+          const value = Number(item[key]);
+          if (Number.isFinite(value)) next[id][key] = value;
+        });
       });
-      return result;
+      return next;
     } catch (error) {
-      return cloneDefaults();
+      return copyDefaults();
     }
   }
-
-  let layout = readLayout();
 
   function saveLayout() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(layout));
     } catch (error) {
-      showToast("Не удалось сохранить расположение в этом браузере");
+      // The current layout remains usable even if storage is unavailable.
     }
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
   }
 
   function applyLayout() {
     const bounds = workspace.getBoundingClientRect();
     windows.forEach((element) => {
-      const id = element.dataset.window;
-      const item = layout[id];
+      const item = layout[element.dataset.window];
       if (!item) return;
       element.style.left = (item.x / 100 * bounds.width) + "px";
       element.style.top = (item.y / 100 * bounds.height) + "px";
       element.style.width = (item.w / 100 * bounds.width) + "px";
       element.style.height = (item.h / 100 * bounds.height) + "px";
-      element.classList.toggle("is-hidden", item.hidden);
+      element.classList.remove("is-hidden", "is-collapsed", "is-maximized");
     });
   }
 
-  function storeRect(element) {
-    const id = element.dataset.window;
-    const bounds = workspace.getBoundingClientRect();
+  function saveRect(element) {
+    const area = workspace.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    layout[id] = layout[id] || {};
-    layout[id].x = Math.max(0, (rect.left - bounds.left) / bounds.width * 100);
-    layout[id].y = Math.max(0, (rect.top - bounds.top) / bounds.height * 100);
-    layout[id].w = Math.min(100 - layout[id].x, rect.width / bounds.width * 100);
-    layout[id].h = Math.min(100 - layout[id].y, rect.height / bounds.height * 100);
-    layout[id].hidden = element.classList.contains("is-hidden");
+    if (!area.width || !area.height) return;
+    const id = element.dataset.window;
+    layout[id] = {
+      x: clamp((rect.left - area.left) / area.width * 100, 0, 100),
+      y: clamp((rect.top - area.top) / area.height * 100, 0, 100),
+      w: clamp(rect.width / area.width * 100, 0, 100),
+      h: clamp(rect.height / area.height * 100, 0, 100),
+      hidden: false
+    };
     saveLayout();
-  }
-
-  function showToast(message) {
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2300);
   }
 
   function selectWindow(element) {
     windows.forEach((item) => item.classList.toggle("is-selected", item === element));
-    const maxZ = windows.reduce((max, item) => Math.max(max, Number(getComputedStyle(item).zIndex) || 1), 1);
+    const maxZ = windows.reduce((max, item) => {
+      return Math.max(max, Number(getComputedStyle(item).zIndex) || 1);
+    }, 1);
     element.style.zIndex = String(maxZ + 1);
   }
 
-  function startDrag(event, element, handle) {
-    const bounds = workspace.getBoundingClientRect();
+  function getPointers(element) {
+    let points = touchPointers.get(element);
+    if (!points) {
+      points = new Map();
+      touchPointers.set(element, points);
+    }
+    return points;
+  }
+
+  function distance(a, b) {
+    return Math.hypot(b.x - a.x, b.y - a.y);
+  }
+
+  function centerOf(a, b) {
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+
+  function beginTwoFingerGesture(element, points) {
+    const pair = Array.from(points.values()).slice(0, 2);
+    const first = pair[0];
+    const second = pair[1];
+    const center = centerOf(first, second);
+    const area = workspace.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
-    activeDrag = {
-      element,
-      handle,
-      pointerId: event.pointerId,
-      offsetX: event.clientX - rect.left,
-      offsetY: event.clientY - rect.top,
-      bounds,
-      width: rect.width,
-      height: rect.height
-    };
-    element.classList.add("is-dragging");
-    if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  }
+    const left = rect.left - area.left;
+    const top = rect.top - area.top;
 
-  function moveDrag(event) {
-    if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
-    const item = activeDrag;
-    const maxLeft = item.bounds.width - Math.min(item.width, item.bounds.width);
-    const maxTop = item.bounds.height - Math.min(item.height, item.bounds.height);
-    const left = Math.max(0, Math.min(maxLeft, event.clientX - item.bounds.left - item.offsetX));
-    const top = Math.max(0, Math.min(maxTop, event.clientY - item.bounds.top - item.offsetY));
-    item.element.style.left = left + "px";
-    item.element.style.top = top + "px";
-    event.preventDefault();
-  }
-
-  function finishDrag(event) {
-    if (!activeDrag || (event && event.pointerId !== activeDrag.pointerId)) return;
-    const element = activeDrag.element;
-    element.classList.remove("is-dragging");
-    storeRect(element);
-    activeDrag = null;
-  }
-
-  function startResize(event, handle, element) {
-    const bounds = workspace.getBoundingClientRect();
-    const rect = element.getBoundingClientRect();
-    activeResize = {
-      element,
-      handle,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
+    touchGestures.set(element, {
+      area,
+      left,
+      top,
       width: rect.width,
       height: rect.height,
-      left: rect.left - bounds.left,
-      top: rect.top - bounds.top,
-      bounds
-    };
-    if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+      startDistance: Math.max(1, distance(first, second)),
+      focusX: center.x - rect.left,
+      focusY: center.y - rect.top
+    });
+
+    element.classList.add("is-gesture");
     selectWindow(element);
-    event.preventDefault();
-    event.stopPropagation();
   }
 
-  function moveResize(event) {
-    if (!activeResize || event.pointerId !== activeResize.pointerId) return;
-    const item = activeResize;
-    const nextWidth = Math.max(245, Math.min(item.bounds.width - item.left, item.width + event.clientX - item.startX));
-    const nextHeight = Math.max(160, Math.min(item.bounds.height - item.top, item.height + event.clientY - item.startY));
-    item.element.style.width = nextWidth + "px";
-    item.element.style.height = nextHeight + "px";
-    event.preventDefault();
+  function updateTwoFingerGesture(element, points) {
+    const gesture = touchGestures.get(element);
+    if (!gesture || points.size < 2) return;
+
+    const pair = Array.from(points.values()).slice(0, 2);
+    const center = centerOf(pair[0], pair[1]);
+    const currentDistance = distance(pair[0], pair[1]);
+    const minScale = Math.max(120 / gesture.width, 90 / gesture.height);
+    const maxScale = Math.max(
+      minScale,
+      Math.min(gesture.area.width / gesture.width, gesture.area.height / gesture.height)
+    );
+    const scale = clamp(currentDistance / gesture.startDistance, minScale, maxScale);
+    const width = gesture.width * scale;
+    const height = gesture.height * scale;
+
+    const areaX = center.x - gesture.area.left;
+    const areaY = center.y - gesture.area.top;
+    const left = clamp(
+      areaX - gesture.focusX * scale,
+      0,
+      Math.max(0, gesture.area.width - width)
+    );
+    const top = clamp(
+      areaY - gesture.focusY * scale,
+      0,
+      Math.max(0, gesture.area.height - height)
+    );
+
+    element.style.left = left + "px";
+    element.style.top = top + "px";
+    element.style.width = width + "px";
+    element.style.height = height + "px";
   }
 
-  function finishResize(event) {
-    if (!activeResize || (event && event.pointerId !== activeResize.pointerId)) return;
-    storeRect(activeResize.element);
-    activeResize = null;
+  function onPointerDown(event, element) {
+    if (event.target.closest("button, input, a")) return;
+
+    if (event.pointerType === "touch") {
+      const points = getPointers(element);
+      if (points.size >= 2) return;
+
+      points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      try {
+        element.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // Pointer capture is optional; the global listeners also track the gesture.
+      }
+
+      if (points.size === 2) beginTwoFingerGesture(element, points);
+      event.preventDefault();
+      return;
+    }
+
+    if (event.pointerType === "mouse" && event.button === 0 &&
+        event.target.closest(".window-header")) {
+      const rect = element.getBoundingClientRect();
+      selectWindow(element);
+      mouseDrag = {
+        element,
+        pointerId: event.pointerId,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top
+      };
+      element.classList.add("is-dragging");
+      try {
+        element.setPointerCapture(event.pointerId);
+      } catch (error) {}
+      event.preventDefault();
+    }
+  }
+
+  function onPointerMove(event) {
+    if (mouseDrag && event.pointerId === mouseDrag.pointerId) {
+      const item = mouseDrag;
+      const area = workspace.getBoundingClientRect();
+      const rect = item.element.getBoundingClientRect();
+      const left = clamp(event.clientX - area.left - item.offsetX, 0, area.width - rect.width);
+      const top = clamp(event.clientY - area.top - item.offsetY, 0, area.height - rect.height);
+      item.element.style.left = left + "px";
+      item.element.style.top = top + "px";
+      event.preventDefault();
+      return;
+    }
+
+    for (const element of windows) {
+      const points = touchPointers.get(element);
+      if (!points || !points.has(event.pointerId)) continue;
+      points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      updateTwoFingerGesture(element, points);
+      event.preventDefault();
+      break;
+    }
+  }
+
+  function onPointerEnd(event) {
+    if (mouseDrag && event.pointerId === mouseDrag.pointerId) {
+      const element = mouseDrag.element;
+      element.classList.remove("is-dragging");
+      mouseDrag = null;
+      saveRect(element);
+    }
+
+    for (const element of windows) {
+      const points = touchPointers.get(element);
+      if (!points || !points.has(event.pointerId)) continue;
+      points.delete(event.pointerId);
+
+      if (touchGestures.has(element)) {
+        touchGestures.delete(element);
+        element.classList.remove("is-gesture");
+        saveRect(element);
+      }
+      break;
+    }
   }
 
   windows.forEach((element) => {
-    const handle = element.querySelector(".drag-handle");
-    const resizeHandle = element.querySelector(".resize-handle");
-
-    handle.addEventListener("pointerdown", (event) => {
-      if (event.target.closest("button")) return;
-      selectWindow(element);
-      if (element.classList.contains("is-maximized") || element.classList.contains("is-collapsed")) return;
-      // Drag starts on a single press-and-hold; no double tap is required.
-      startDrag(event, element, handle);
-    });
-
-    handle.addEventListener("pointerup", (event) => {
-      if (activeDrag && activeDrag.element === element) finishDrag(event);
-    });
-    handle.addEventListener("pointermove", moveDrag);
-    handle.addEventListener("pointercancel", finishDrag);
-
-    resizeHandle.addEventListener("pointerdown", (event) => startResize(event, resizeHandle, element));
-    resizeHandle.addEventListener("pointermove", moveResize);
-    resizeHandle.addEventListener("pointerup", finishResize);
-    resizeHandle.addEventListener("pointercancel", finishResize);
-
-    element.querySelectorAll("[data-action]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const action = button.dataset.action;
-        if (action === "close") {
-          element.classList.add("is-hidden");
-          layout[element.dataset.window].hidden = true;
-          saveLayout();
-          showToast("Окно скрыто. Его можно вернуть через «Окна».");
-        }
-        if (action === "minimize") {
-          element.classList.toggle("is-collapsed");
-          button.setAttribute("aria-label", element.classList.contains("is-collapsed") ? "Развернуть содержимое" : "Свернуть окно");
-        }
-        if (action === "maximize") {
-          element.classList.toggle("is-maximized");
-          button.setAttribute("aria-label", element.classList.contains("is-maximized") ? "Вернуть размер окна" : "Развернуть окно");
-        }
-        selectWindow(element);
-      });
-    });
+    element.addEventListener("pointerdown", (event) => onPointerDown(event, element));
   });
 
-  document.getElementById("resetLayout").addEventListener("click", () => {
-    layout = cloneDefaults();
-    windows.forEach((element) => element.classList.remove("is-collapsed", "is-maximized", "is-hidden"));
-    applyLayout();
-    saveLayout();
-    showToast("Расположение окон сброшено");
-  });
+  document.addEventListener("pointermove", onPointerMove, { passive: false });
+  document.addEventListener("pointerup", onPointerEnd);
+  document.addEventListener("pointercancel", onPointerEnd);
 
-  const windowsButton = document.getElementById("windowsButton");
-  const windowsMenu = document.getElementById("windowsMenu");
-  windowsButton.addEventListener("click", () => {
-    const isOpen = !windowsMenu.hidden;
-    windowsMenu.hidden = isOpen;
-    windowsButton.setAttribute("aria-expanded", String(!isOpen));
-  });
+  document.addEventListener("selectstart", (event) => event.preventDefault());
+  document.addEventListener("copy", (event) => event.preventDefault());
+  document.addEventListener("cut", (event) => event.preventDefault());
+  document.addEventListener("contextmenu", (event) => event.preventDefault());
 
-  windowsMenu.querySelectorAll("[data-show-window]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.showWindow;
-      const element = windows.find((item) => item.dataset.window === id);
-      if (element) {
-        element.classList.remove("is-hidden");
-        layout[id].hidden = false;
-        saveLayout();
-        selectWindow(element);
-        showToast("Окно «" + button.textContent + "» показано");
-      }
-      windowsMenu.hidden = true;
-      windowsButton.setAttribute("aria-expanded", "false");
-    });
-  });
-
-  document.addEventListener("pointerdown", (event) => {
-    if (!event.target.closest(".menu-wrap")) {
-      windowsMenu.hidden = true;
-      windowsButton.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  const overlayDialog = document.getElementById("overlayDialog");
-  document.getElementById("openOverlaySettings").addEventListener("click", () => {
-    if (typeof overlayDialog.showModal === "function") overlayDialog.showModal();
-    else showToast("Откройте настройки элементов эфира в современном браузере");
-  });
-
-  document.getElementById("saveOverlay").addEventListener("click", () => {
-    const enabled = Array.from(overlayDialog.querySelectorAll('input[type="checkbox"]')).filter((item) => item.checked).length;
-    document.getElementById("overlayStatus").textContent = "Выбрано элементов: " + enabled + ". Публикация появится после подключения.";
-    showToast("Настройки макета сохранены для просмотра");
-  });
-
-  document.getElementById("helpButton").addEventListener("click", () => {
-    showToast("Зажми верхнюю панель окна и перетащи. Потяни за нижний угол, чтобы изменить размер.");
+  ["gesturestart", "gesturechange", "gestureend"].forEach((type) => {
+    document.addEventListener(type, (event) => event.preventDefault(), { passive: false });
   });
 
   applyLayout();
