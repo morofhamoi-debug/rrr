@@ -12,7 +12,6 @@
   };
 
   let toastTimer;
-  let lastTouchTap = 0;
   let activeDrag = null;
   let activeResize = null;
 
@@ -175,19 +174,12 @@
       if (event.target.closest("button")) return;
       selectWindow(element);
       if (element.classList.contains("is-maximized") || element.classList.contains("is-collapsed")) return;
-      const now = Date.now();
-      if (event.pointerType === "mouse" || (now - lastTouchTap < 430)) {
-        startDrag(event, element, handle);
-      }
+      // Drag starts on a single press-and-hold; no double tap is required.
+      startDrag(event, element, handle);
     });
 
     handle.addEventListener("pointerup", (event) => {
-      if (activeDrag && activeDrag.element === element) {
-        finishDrag(event);
-        lastTouchTap = 0;
-      } else if (event.pointerType !== "mouse") {
-        lastTouchTap = Date.now();
-      }
+      if (activeDrag && activeDrag.element === element) finishDrag(event);
     });
     handle.addEventListener("pointermove", moveDrag);
     handle.addEventListener("pointercancel", finishDrag);
@@ -271,7 +263,7 @@
   });
 
   document.getElementById("helpButton").addEventListener("click", () => {
-    showToast("Касание — выбрать. Второе касание с удержанием — переместить. Потяни за угол — изменить размер.");
+    showToast("Зажми верхнюю панель окна и перетащи. Потяни за нижний угол, чтобы изменить размер.");
   });
 
   applyLayout();
