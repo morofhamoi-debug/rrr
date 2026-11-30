@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="description" content="Twitch Control — персональная панель управления трансляцией.">
+  <title>Twitch Control — рабочее пространство</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Twitch Control — главная">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M7 4h21v17l-6 6h-5l-4 4v-4H7V4Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M13 10v7M21 10v7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">twitch<span>control</span></span>
+      </a>
+
+      <div class="topbar-center">
+        <span class="connection-dot"></span>
+        <span>Источники не подключены</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="mode-label">РЕЖИМ МАКЕТА</span>
+        <button class="icon-button" id="helpButton" type="button" aria-label="Подсказка" title="Подсказка">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M9.7 9a2.35 2.35 0 1 1 3.95 1.7c-.95.86-1.65 1.22-1.65 2.55M12 16.8v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <div class="avatar" aria-label="Личный кабинет">M</div>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <div class="workspace-toolbar">
+        <div>
+          <p class="eyebrow">ЛИЧНАЯ СТУДИЯ</p>
+          <h1>Рабочее пространство</h1>
+          <p class="toolbar-subtitle">Настрой окна под себя. Изменения сохраняются на этом устройстве.</p>
+        </div>
+        <div class="toolbar-actions">
+          <div class="menu-wrap">
+            <button class="button button-secondary" id="windowsButton" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              Окна
+            </button>
+            <div class="windows-menu" id="windowsMenu" hidden>
+              <p class="menu-heading">ПОКАЗАТЬ ОКНО</p>
+              <button type="button" data-show-window="stream">Трансляция</button>
+              <button type="button" data-show-window="chat">Чат</button>
+              <button type="button" data-show-window="donations">Донаты</button>
+              <button type="button" data-show-window="stats">Статистика</button>
+            </div>
+          </div>
+          <button class="button button-secondary" id="resetLayout" type="button">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7v5h5M5.2 12a7 7 0 1 0 1.3-4.1L4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Сбросить
+          </button>
+        </div>
+      </div>
+
+      <section class="workspace" id="workspace" aria-label="Настраиваемая панель трансляции">
+        <article class="floating-window stream-window" data-window="stream" aria-label="Окно трансляции">
+          <header class="window-header drag-handle">
+            <div class="window-title-group">
+              <span class="window-icon purple-icon">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="13" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m16 10 5-3v10l-5-3" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              <div><h2>Трансляция</h2><span class="window-caption">Предпросмотр видео</span></div>
+            </div>
+            <div class="window-controls">
+              <span class="window-status neutral-status">НЕ В ЭФИРЕ</span>
+              <button class="window-control" type="button" data-action="minimize" aria-label="Свернуть окно" title="Свернуть">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="window-control" type="button" data-action="maximize" aria-label="Развернуть окно" title="Развернуть">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              </button>
+              <button class="window-control close-control" type="button" data-action="close" aria-label="Скрыть окно" title="Скрыть">
+                <svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </header>
+          <div class="window-content stream-content">
+            <div class="video-placeholder">
+              <div class="video-grid"></div>
+              <div class="video-empty">
+                <span class="video-icon">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg>
+                </span>
+                <strong>Предпросмотр появится здесь</strong>
+                <span>Сначала подключим трансляцию с iPhone</span>
+              </div>
+              <div class="video-footer">
+                <span><i class="tiny-dot"></i> Источник не подключён</span>
+                <span>— зрителей</span>
+              </div>
+            </div>
+            <div class="stream-footer">
+              <div class="stream-detail"><span>КАЧЕСТВО</span><strong>—</strong></div>
+              <div class="stream-detail"><span>БИТРЕЙТ</span><strong>—</strong></div>
+              <div class="stream-detail"><span>ВРЕМЯ ЭФИРА</span><strong>—</strong></div>
+              <button class="button button-accent overlay-open" id="openOverlaySettings" type="button">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 14.2 8.8 20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                Элементы эфира
+              </button>
+            </div>
+          </div>
+          <div class="resize-handle" aria-label="Изменить размер окна"></div>
+        </article>
+
+        <article class="floating-window chat-window" data-window="chat" aria-label="Окно чата">
+          <header class="window-header drag-handle">
+            <div class="window-title-group">
+              <span class="window-icon blue-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 11h8M8 14.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <div><h2>Чат</h2><span class="window-caption">Сообщения Twitch</span></div>
+            </div>
+            <div class="window-controls">
+              <span class="window-status neutral-status">НЕ ПОДКЛЮЧЁН</span>
+              <button class="window-control" type="button" data-action="minimize" aria-label="Свернуть окно" title="Свернуть"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+              <button class="window-control" type="button" data-action="maximize" aria-label="Развернуть окно" title="Развернуть"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></button>
+              <button class="window-control close-control" type="button" data-action="close" aria-label="Скрыть окно" title="Скрыть"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </div>
+          </header>
+          <div class="window-content chat-content">
+            <div class="empty-state">
+              <span class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              </span>
+              <strong>Чат пока пуст</strong>
+              <span>Подключим Twitch — сообщения появятся здесь</span>
+            </div>
+            <div class="chat-compose">
+              <span>Отправка сообщений станет доступна после подключения</span>
+              <button type="button" disabled aria-label="Отправить сообщение">
+                <svg viewBox="0 0 24 24" fill="none"><path d="m4 11 16-7-7 16-2-7-7-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="resize-handle" aria-label="Изменить размер окна"></div>
+        </article>
+
+        <article class="floating-window donations-window" data-window="donations" aria-label="Окно донатов">
+          <header class="window-header drag-handle">
+            <div class="window-title-group">
+              <span class="window-icon orange-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              <div><h2>Донаты</h2><span class="window-caption">DonationAlerts</span></div>
+            </div>
+            <div class="window-controls">
+              <span class="window-status neutral-status">НЕ ПОДКЛЮЧЁН</span>
+              <button class="window-control" type="button" data-action="minimize" aria-label="Свернуть окно" title="Свернуть"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+              <button class="window-control" type="button" data-action="maximize" aria-label="Развернуть окно" title="Развернуть"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></button>
+              <button class="window-control close-control" type="button" data-action="close" aria-label="Скрыть окно" title="Скрыть"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </div>
+          </header>
+          <div class="window-content donations-content">
+            <div class="donation-summary">
+              <div><span>ЗА ЭФИР</span><strong>—</strong></div>
+              <div><span>ПОСЛЕДНИЙ ДОНАТ</span><strong>—</strong></div>
+              <div><span>ВСЕГО</span><strong>—</strong></div>
+            </div>
+            <div class="donation-empty">
+              <span class="donation-symbol">₽</span>
+              <div><strong>Новых донатов пока нет</strong><span>События DonationAlerts появятся после подключения</span></div>
+            </div>
+          </div>
+          <div class="resize-handle" aria-label="Изменить размер окна"></div>
+        </article>
+
+        <article class="floating-window stats-window" data-window="stats" aria-label="Окно статистики">
+          <header class="window-header drag-handle">
+            <div class="window-title-group">
+              <span class="window-icon green-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div><h2>Статистика</h2><span class="window-caption">Показатели эфира</span></div>
+            </div>
+            <div class="window-controls">
+              <span class="window-status neutral-status">ОЖИДАНИЕ</span>
+              <button class="window-control" type="button" data-action="minimize" aria-label="Свернуть окно" title="Свернуть"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+              <button class="window-control" type="button" data-action="maximize" aria-label="Развернуть окно" title="Развернуть"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></button>
+              <button class="window-control close-control" type="button" data-action="close" aria-label="Скрыть окно" title="Скрыть"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            </div>
+          </header>
+          <div class="window-content stats-content">
+            <div class="stat-card"><span>ЗРИТЕЛИ СЕЙЧАС</span><strong>—</strong><small>В реальном времени</small></div>
+            <div class="stat-card"><span>НОВЫЕ ФОЛЛОВЕРЫ</span><strong>—</strong><small>За эфир</small></div>
+            <div class="stat-card"><span>ПОДПИСКИ</span><strong>—</strong><small>За эфир</small></div>
+            <div class="stat-card"><span>BITS</span><strong>—</strong><small>За эфир</small></div>
+          </div>
+          <div class="resize-handle" aria-label="Изменить размер окна"></div>
+        </article>
+      </section>
+
+      <footer class="workspace-hint">
+        <span class="hint-icon">✦</span>
+        <span><strong>Управление окнами:</strong> одно касание — выбрать, второе касание с удержанием — переместить. Потяни за угол, чтобы изменить размер.</span>
+        <span class="hint-right">РАСПОЛОЖЕНИЕ СОХРАНЯЕТСЯ АВТОМАТИЧЕСКИ</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="overlay-dialog" id="overlayDialog">
+    <form method="dialog" class="dialog-shell">
+      <div class="dialog-header">
+        <div><p class="eyebrow">ВИД ДЛЯ ЗРИТЕЛЕЙ</p><h2>Элементы эфира</h2></div>
+        <button class="window-control" value="cancel" aria-label="Закрыть настройки"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <p class="dialog-description">Выбери, какие уведомления будут показываться поверх трансляции. Сейчас это только визуальный макет — подключение появится позже.</p>
+      <div class="overlay-options">
+        <label class="toggle-row"><span><strong>Уведомления о донатах</strong><small>Сумма, имя и сообщение</small></span><input type="checkbox" checked></label>
+        <label class="toggle-row"><span><strong>Новые подписчики</strong><small>Уведомление о подписке Twitch</small></span><input type="checkbox" checked></label>
+        <label class="toggle-row"><span><strong>Новые фолловеры</strong><small>Имя нового подписчика канала</small></span><input type="checkbox" checked></label>
+        <label class="toggle-row"><span><strong>Текст на экране</strong><small>Собственное сообщение для зрителей</small></span><input type="checkbox"></label>
+      </div>
+      <div class="overlay-sample">
+        <span class="sample-label">ПРИМЕР УВЕДОМЛЕНИЯ</span>
+        <div class="sample-alert"><span class="sample-heart">♥</span><div><strong>Новый донат</strong><b>Имя зрителя · 500 ₽</b><small>«Спасибо за стрим!»</small></div></div>
+      </div>
+      <div class="dialog-footer">
+        <span id="overlayStatus">Настройки пока не публикуются в эфир</span>
+        <button class="button button-accent" id="saveOverlay" type="button">Сохранить макет</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
